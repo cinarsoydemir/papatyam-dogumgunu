@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>İyi ki Doğdun Papatyam!</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+:root{
+  --bg-pink: #fdf2f8;
+  --text: #4a4a4a;
+  
+  /* PASTA RENKLERİ */
+  --cake-layer-purple: #e1bee7;
+  --cake-cream: #ffffff;
+  --candle-color: #f8bbd0;
+  --flame-color: #ffd700;
+  
+  /* KART RENKLERİ */
+  --card-border: #9c27b0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-pink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+  color: var(--text);
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 50px;
+  /* iOS için dokunma iyileştirmesi */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Arka Plan Deseni */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 20.5c-3-4-8-5.5-12.5-3.5S10 22.5 10 28c0 6 6.5 11 12.5 16S30 48 30 48s7-5 15-11c4.5-3 8-6.5 8-12 0-6.5-5.5-10-10-10-4 0-7.5 2-13 7.5z' fill='%238e44ad' fill-opacity='0.1'/%3E%3C/svg%3E");
+  z-index: -1;
+}
+
+/* 🌼 PAPATYALAR GENEL STİL */
+.daisy{ 
+  position:absolute; 
+  opacity:.85; 
+  animation:spin 60s linear infinite; 
+  z-index: 1; 
+  pointer-events: none; /* Tıklamayı engellememesi için */
+}
+.daisy g ellipse { fill: #fff; stroke: #f0f0f0; stroke-width: 1px; }
+.daisy circle { fill: #ffd700; stroke: #e6c200; stroke-width: 2px; }
+
+/* 🌼 PAPATYA KONUMLARI (12 ADET) */
+.d1 { width:180px; height:180px; top:2%; left:2%; }
+.d2 { width:180px; height:180px; top:5%; right:5%; animation-direction:reverse; animation-duration: 70s;}
+.d3 { width:180px; height:180px; bottom:5%; left:5%; animation-duration: 55s;}
+.d4 { width:180px; height:180px; bottom:2%; right:8%; animation-direction:reverse; animation-duration:65s;}
+
+.d5 { width:150px; height:150px; top:40%; left:-5%; animation-duration: 80s; opacity: 0.7;}
+.d6 { width:150px; height:150px; top:35%; right:-5%; animation-direction:reverse; animation-duration: 75s; opacity: 0.7;}
+.d7 { width:120px; height:120px; top:15%; left:25%; animation-duration: 90s; opacity: 0.6;}
+.d8 { width:140px; height:140px; bottom:20%; right:20%; animation-direction:reverse; animation-duration: 60s; opacity: 0.6;}
+
+.d9  { width:100px; height:100px; top:12%; right:30%; animation-duration: 45s; opacity: 0.5;}
+.d10 { width:110px; height:110px; bottom:35%; left:10%; animation-direction:reverse; animation-duration: 50s; opacity: 0.6;}
+.d11 { width:90px;  height:90px;  top:50%; left:85%; animation-duration: 40s; opacity: 0.7;}
+.d12 { width:130px; height:130px; top:5%; left:50%; margin-left: -65px; animation-direction:reverse; animation-duration: 85s; opacity: 0.5;}
+
+
+@keyframes spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* FOTO & KART */
+.profile-photo{
+  width:220px; 
+  height:220px; 
+  object-fit:cover; 
+  border-radius:50%;
+  border:6px solid #fff; 
+  box-shadow:0 10px 30px rgba(106,17,203,.3); 
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 20; 
+}
+
+.container{
+  background:#fff; padding:2rem; border-radius:25px;
+  box-shadow:0 20px 50px rgba(106,17,203,.15);
+  max-width:480px; width:90%; text-align:center; 
+  position:relative; 
+  z-index: 20; 
+}
+
+/* Stitch Karakteri */
+.stitch-character{ 
+  position:absolute; 
+  top:-105px; 
+  right:-15px; 
+  width:180px; 
+  animation:wave 5s ease-in-out infinite alternate; 
+}
+@keyframes wave{ 0%{transform:rotate(5deg);} 100%{transform:rotate(-5deg);} }
+
+h1{color:#6a11cb;}
+p.message{ font-size:1.3rem; color:#555; line-height:1.7; margin-bottom:40px; }
+
+/* 📱 MOBİL DÜZENLEMESİ */
+@media (max-width: 600px) {
+  .daisy { width: 80px !important; height: 80px !important; opacity: 0.5; } 
+  .stitch-character { width: 140px; top: -80px; right: -10px; }
+}
+
+/* =========================================
+   🎂 PASTA TASARIMI
+   ========================================= */
+.cake-wrapper{
+  margin-top: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 20;
+}
+
+.cake-container{
+  position:relative;
+  width:220px;
+  height:180px; 
+  display: flex;
+  justify-content: center;
+  cursor:pointer;
+  transition: transform 0.2s;
+  z-index: 20; 
+}
+.cake-container:hover{ transform: scale(1.05); }
+
+.cake-layer {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  box-shadow: inset 0 -5px 10px rgba(0,0,0,0.05);
+}
+
+.layer-bottom { bottom: 0; width: 210px; height: 55px; background-color: var(--cake-layer-purple); z-index: 1; }
+.layer-middle { bottom: 55px; width: 180px; height: 50px; background-color: var(--cake-layer-purple); z-index: 2; }
+.layer-top { 
+  bottom: 105px; width: 150px; height: 45px; 
+  background-color: var(--cake-cream); 
+  z-index: 3; border-radius: 15px 15px 12px 12px; 
+}
+
+.candles {
+  position: absolute;
+  bottom: 150px; 
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px; 
+  z-index: 4;
+}
+
+.candle { width: 8px; height: 30px; background-color: var(--candle-color); border-radius: 3px; position: relative; }
+
+.flame {
+  position: absolute; top: -16px; left: 50%; transform: translateX(-50%);
+  width: 10px; height: 16px; background-color: var(--flame-color);
+  border-radius: 50% 50% 20% 20%;
+  animation: flicker 1s infinite alternate;
+}
+
+@keyframes flicker {
+  0% { transform: translateX(-50%) scale(1); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1.1); opacity: 0.8; }
+}
+.flame.blown-out { display: none; }
+
+#instruction-text{margin-top:40px; color:#888; font-style:italic;}
+
+/* =========================================
+   💌 DİLEK KARTI
+   ========================================= */
+.wish-card {
+  position: fixed;
+  bottom: -200px; 
+  left: 50%;
+  transform: translateX(-50%);
+  width: 85%;
+  max-width: 400px;
+  background: white;
+  padding: 25px;
+  border-radius: 20px;
+  border: 2px solid var(--card-border);
+  box-shadow: 0 15px 40px rgba(106, 17, 203, 0.25);
+  text-align: center;
+  z-index: 1000; 
+  transition: bottom 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.wish-card.show {
+  bottom: 30px; 
+}
+
+.wish-card h3 {
+  margin: 0;
+  color: var(--card-border);
+  font-size: 1.2rem;
+}
+
+</style>
+</head>
+
+<body>
+
+<svg class="daisy d1" viewBox="0 0 100 100"><g transform="translate(50,50)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d2" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(22.5)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d3" viewBox="0 0 100 100"><g transform="translate(50,50)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d4" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(10)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d5" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(5)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d6" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(30)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d7" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(15)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d8" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(40)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d9" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(10)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d10" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(55)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d11" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(20)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+<svg class="daisy d12" viewBox="0 0 100 100"><g transform="translate(50,50) rotate(45)"><g><ellipse cx="0" cy="-25" rx="7" ry="22"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(45)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(90)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(135)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(180)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(225)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(270)"/><ellipse cx="0" cy="-25" rx="7" ry="22" transform="rotate(315)"/></g><circle cx="0" cy="0" r="14"/></g></svg>
+
+
+<img class="profile-photo" src="https://i.ibb.co/8g9vBMfS/askim.jpg" alt="askim" referrerpolicy="no-referrer">
+
+<div class="container">
+  <img src="https://i.ibb.co/KxnzyYGs/indir-1-removebg-preview.png" class="stitch-character" alt="stitch" referrerpolicy="no-referrer">
+  
+  <h1>İyi ki Doğdun Papatyam! 🌼</h1>
+  <p class="message">
+ Gönlümün en zarif papatyası... Hayatıma girdiğin an, benim için mevsim hep bahara döndü. Sabahları güneşim, geceleri gökyüzüm oldun. Sanki bu hikaye yüzyıllardır yazılıyordu ve başrolünde biz vardık. Her yeni yaşın, kalbimdeki yerini daha da derinleştiricek. Söz veriyorum; her yaprağında, her gününde seni daha çok seveceğim. İyi ki doğdun, iyi ki hayatımı bahçeye çevirdin.
+  <br><br>Bir dilek tut ve pastaya tıkla...
+  </p>
+</div>
+
+<div class="cake-wrapper">
+  <div class="cake-container" onclick="blowCandles()">
+    <div class="cake-layer layer-bottom"></div>
+    <div class="cake-layer layer-middle"></div>
+    <div class="cake-layer layer-top"></div>
+    
+    <div class="candles">
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+      <div class="candle"><div class="flame"></div></div>
+    </div>
+  </div>
+
+  <p id="instruction-text">Bir dilek tut aşkımm ✨</p>
+</div>
+
+<div id="wish-card" class="wish-card">
+  <h3>Bütün dileklerini bir bir gerçeğe dönüştürücem meleğim 💜</h3>
+</div>
+
+<script>
+let isBlown=false;
+function blowCandles(){
+  if(isBlown) return;
+  isBlown=true;
+
+  // KONFETİ PATLAMASI
+  var end = Date.now() + (1 * 1000);
+  var colors = ['#e1bee7', '#9c27b0', '#ffd700', '#ffffff', '#f8bbd0'];
+
+  (function frame() {
+    confetti({
+      particleCount: 5,
+      angle: 60,
+      spread: 55,
+      origin: { x: 0, y: 0.7 },
+      colors: colors,
+      zIndex: 100 
+    });
+    confetti({
+      particleCount: 5,
+      angle: 120,
+      spread: 55,
+      origin: { x: 1, y: 0.7 },
+      colors: colors,
+       zIndex: 100
+    });
+
+    if (Date.now() < end) {
+      requestAnimationFrame(frame);
+    }
+  }());
+
+  // Mumları söndür
+  document.querySelectorAll('.flame').forEach(f=>f.classList.add('blown-out'));
+  document.getElementById("instruction-text").innerText="Dilek tutuldu...";
+  
+  // Kutuyu aşağıdan çıkart
+  setTimeout(()=>{
+    document.getElementById("instruction-text").style.display="none"; // Eski yazıyı gizle
+    document.getElementById("wish-card").classList.add("show"); // Kartı yukarı kaydır
+  },800);
+}
+</script>
+
+</body>
+</html>
